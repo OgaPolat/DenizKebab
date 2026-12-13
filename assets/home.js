@@ -1,90 +1,31 @@
-const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
 'use strict';
-
-// Concept/demo content. Replace with the restaurant's verified menu before launch.
-const initialDishes = window.DENIZ_SAMPLE_MENU;
-let dishes = DenizData.live ? [] : initialDishes;
-const categories = {
-  wrap:{fr:'SANDWICHS & DÜRÜMS',en:'WRAPS & SANDWICHES'},
-  plate:{fr:'GRILLADES',en:'GRILL PLATES'},
-  veggie:{fr:'VÉGÉTARIEN',en:'VEGETARIAN'},
-  sweet:{fr:'DOUCEURS',en:'SWEETS'}, drink:{fr:'BOISSONS',en:'DRINKS'}
-};
-let lang = 'fr';
-let category = 'all';
-let search = '';
-const q = selector => document.querySelector(selector);
-const menuGrid = q('#menuGrid');
-const menuEmpty = q('#menuEmpty');
-const filterTabs = q('#filterTabs');
-const menuSearch = q('#menuSearch');
-const dishModal = q('#dishModal');
-
-function renderMenu(){
-  const filtered = dishes.filter(d =>
-    (category==='all' || d.category===category) &&
-    (d.name[lang]+' '+d.description[lang]+' '+categories[d.category][lang]).toLocaleLowerCase(lang).includes(search)
-  );
-  menuGrid.innerHTML = filtered.map(d => `
-    <article class="dish-card">
-      <div class="dish-image"><img loading="lazy" src="${esc(d.image)}" alt="${esc(d.name[lang])} — photographie d'illustration" style="object-position:${esc(d.position)}" referrerpolicy="no-referrer"></div>
-      <div class="dish-badge">${esc(d.tag?.[lang]||'DENIZ')}</div>
-      <div class="dish-body">
-        <div class="dish-topline">${categories[d.category][lang]}</div>
-        <h3 class="dish-title">${esc(d.name[lang])}</h3>
-        <p class="dish-description">${esc(d.description[lang])}</p>
-        <div class="dish-footer">
-          <span class="dish-hint">${Number(d.price).toFixed(2)+' CHF'}</span>
-          <button class="dish-detail" type="button" data-dish-id="${esc(d.id)}" aria-label="${lang==='fr'?'Voir les détails de ':'View details for '}${esc(d.name[lang])}">${lang==='fr'?'DÉCOUVRIR':'DETAILS'} <span aria-hidden="true">↗</span></button>
-        </div>
-      </div>
-    </article>`).join('');
-  menuEmpty.hidden = filtered.length !== 0;
-  menuGrid.querySelectorAll('[data-dish-id]').forEach(button => button.addEventListener('click', () => openDish(button.dataset.dishId)));
-}
-function changeLanguage(){
-  lang = lang==='fr'?'en':'fr';
-  document.documentElement.lang=lang;
-  document.title=lang==='fr'?'Deniz Kebab — Le feu, le goût':'Deniz Kebab — Fire made food';
-  document.querySelectorAll('[data-fr][data-en]').forEach(el => {el.innerHTML=el.getAttribute('data-'+lang);});
-  const switcher=q('#languageToggle');
-  switcher.innerHTML=lang.toUpperCase()+' <span class="chevron">⌄</span>';
-  switcher.setAttribute('aria-label',lang==='fr'?'Switch language to English':'Changer la langue en français');
-  menuSearch.placeholder=lang==='fr'?'Rechercher un plat...':'Search dishes...';
-  menuSearch.setAttribute('aria-label',lang==='fr'?'Rechercher dans la carte':'Search the menu');
-  q('#mobileToggle').setAttribute('aria-label',lang==='fr'?'Ouvrir le menu':'Open menu');
-  q('#modalClose').setAttribute('aria-label',lang==='fr'?'Fermer':'Close');
-  q('#modalWarning').textContent=lang==='fr'?'Illustration uniquement. Ingrédients et allergènes à confirmer auprès du restaurant.':'Concept preview only. Confirm ingredients and allergens with the restaurant.';
-  renderMenu();
-}
-function openDish(id){
-  const d=dishes.find(d=>d.id===id);
-  if(!d)return;
-  q('#modalImage').src=d.image.replace('w=900','w=1200');
-  q('#modalImage').alt=d.name[lang]+' — '+(lang==='fr'?'photo illustrative':'illustrative photo');
-  q('#modalTitle').textContent=d.name[lang];
-  q('#modalCategory').textContent=categories[d.category][lang];
-  q('#modalDescription').textContent=d.description[lang];
-  if(typeof dishModal.showModal==='function')dishModal.showModal();
-  else dishModal.setAttribute('open','');
-}
-q('#languageToggle').addEventListener('click',changeLanguage);
-filterTabs.addEventListener('click',e=>{
-  const button=e.target.closest('[data-category]'); if(!button)return;
-  category=button.dataset.category;
-  filterTabs.querySelectorAll('[data-category]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
-  renderMenu();
-});
-menuSearch.addEventListener('input',e=>{search=e.target.value.trim().toLocaleLowerCase(lang);renderMenu();});
-q('#modalClose').addEventListener('click',()=>dishModal.close());
-q('#modalDone').addEventListener('click',()=>dishModal.close());
-dishModal.addEventListener('click',e=>{if(e.target===dishModal)dishModal.close();});
-const mobileToggle=q('#mobileToggle'),mobileNav=q('#mobileNav');
-mobileToggle.addEventListener('click',()=>{
-  const open=mobileToggle.getAttribute('aria-expanded')!=='true';
-  mobileToggle.setAttribute('aria-expanded',String(open));mobileNav.hidden=!open;
-});
-mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileToggle.setAttribute('aria-expanded','false');mobileNav.hidden=true;}));
-renderMenu();
-DenizData.menu().then(rows=>{dishes=rows;renderMenu()}).catch(()=>{if(DenizData.live){dishes=[];renderMenu();menuEmpty.textContent='Menu indisponible / Menu unavailable';}});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id), D=window.DenizData, reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const groups=[['wrap','Sandwichs & Dürüms','Sandwiches & Wraps'],['plate','Assiettes & Grillades','Plates & Grills'],['veggie','Végétarien','Vegetarian'],['drink','Boissons','Drinks'],['sweet','Desserts','Desserts']];
+let dishes=[],lang='fr',active='all',current=0,paused=reduce.matches,engaged=false,scrollTimer=null,autoplay=null,modalDish=null;
+try{lang=localStorage.getItem('deniz-language')==='en'?'en':'fr'}catch{}
+const t=(fr,en)=>lang==='fr'?fr:en, cat=k=>{let g=groups.find(x=>x[0]===k);return g?t(g[1],g[2]):k}, price=n=>Number(n).toFixed(2)+' CHF';
+const textFor=(d,key)=>d[key]?.[lang]||d[key]?.fr||'';
+const src=d=>typeof d.image==='string'&&(d.image.startsWith('https://')||d.image==='assets/icon.svg')?d.image:'assets/icon.svg';
+const featured=()=>{const marked=dishes.filter(d=>d.bestSeller);return(marked.length?marked:dishes).slice(0,8)};
+const carousel=$('carousel'),track=$('carouselTrack'),dots=$('carouselDots'),dialog=$('dishModal');
+function center(i, smooth=true){let cards=[...track.children];if(!cards.length)return;const el=cards[(i+cards.length)%cards.length];const left=el.offsetLeft+el.offsetWidth/2-carousel.clientWidth/2;carousel.scrollTo({left,behavior:smooth&&!reduce.matches?'smooth':'instant'});setCurrent(cards.indexOf(el))}
+function setCurrent(i){current=i;[...track.children].forEach((e,n)=>e.classList.toggle('active',n===i));[...dots.children].forEach((e,n)=>{e.classList.toggle('active',n===i);e.setAttribute('aria-current',n===i?'true':'false')});$('carouselStatus').textContent=(i+1)+' / '+track.children.length}
+function renderCarousel(){const rows=featured();track.innerHTML=rows.map((d,i)=>'<button class="feature-card'+(i===current?' active':'')+'" data-dish="'+esc(d.id)+'" aria-label="'+esc(t('Découvrir ','Discover ')+textFor(d,'name'))+'"><div class="feature-image"><img src="'+esc(src(d))+'" alt="'+esc(textFor(d,'name'))+'" '+(i===0?'fetchpriority="high"':'loading="lazy"')+'></div><div class="feature-content"><span class="eyebrow">'+esc(t('Favori maison','House favourite'))+'</span><h2>'+esc(textFor(d,'name'))+'</h2><p>'+esc(textFor(d,'description'))+'</p><div class="feature-bottom"><span class="price">'+price(d.price)+'</span><span class="discover">'+t('Découvrir','Discover')+' ↗</span></div></div></button>').join('');dots.innerHTML=rows.map((d,i)=>'<button data-index="'+i+'" aria-label="'+esc(textFor(d,'name'))+'"></button>').join('');$('pauseCarousel').hidden=rows.length<2;dots.hidden=rows.length<2;document.querySelector('.featured').hidden=!rows.length;current=Math.min(current,Math.max(0,rows.length-1));requestAnimationFrame(()=>center(current,false));updatePause()}
+function renderMenu(){const term=$('menuSearch').value.trim().toLocaleLowerCase(lang), available=groups.filter(g=>dishes.some(d=>d.category===g[0]));if(active!=='all'&&!available.some(g=>g[0]===active))active='all';$('filterTabs').innerHTML=[['all',t('Tout','All')],...available.map(g=>[g[0],cat(g[0])])].map(([key,label])=>'<button class="filter'+(active===key?' active':'')+'" data-category="'+key+'" aria-pressed="'+String(active===key)+'">'+esc(label)+'</button>').join('');const rows=dishes.filter(d=>(active==='all'||d.category===active)&&[textFor(d,'name'),textFor(d,'description'),cat(d.category)].join(' ').toLocaleLowerCase(lang).includes(term));$('menuGrid').innerHTML=groups.map(([key])=>{const items=rows.filter(d=>d.category===key);return items.length?'<section class="category-section" id="category-'+key+'"><div class="category-head"><h2>'+esc(cat(key))+'</h2><span>'+items.length+' '+t('plats','items')+'</span></div><div class="menu-grid">'+items.map(d=>'<button class="dish-card" data-dish="'+esc(d.id)+'"><span class="dish-image"><img loading="lazy" src="'+esc(src(d))+'" alt="'+esc(textFor(d,'name'))+'"></span><span class="dish-body"><h3>'+esc(textFor(d,'name'))+'</h3><p>'+esc(textFor(d,'description'))+'</p><span class="dish-footer"><span class="price">'+price(d.price)+'</span><span class="detail-circle" aria-hidden="true">↗</span></span></span></button>').join('')+'</div></section>':''}).join('');$('menuEmpty').hidden=rows.length>0}
+function updatePause(){const b=$('pauseCarousel');b.textContent=paused?'▶':'Ⅱ';b.setAttribute('aria-label',paused?t('Relancer le carousel','Play carousel'):t('Mettre en pause','Pause carousel'));b.title=b.getAttribute('aria-label')}
+function start(){clearInterval(autoplay);if(!paused&&featured().length>1)autoplay=setInterval(()=>{if(!engaged&&!document.hidden&&!dialog.open)center(current+1)},4800)}
+function localize(){document.documentElement.lang=lang;$('languageToggle').textContent=lang.toUpperCase();$('languageToggle').setAttribute('aria-label',t('Switch to English','Passer au français'));document.querySelectorAll('[data-fr][data-en]').forEach(e=>e.textContent=e.dataset[lang]);$('menuSearch').placeholder=t('Rechercher un plat…','Search dishes…');$('menuSearch').setAttribute('aria-label',t('Rechercher un plat','Search dishes'));$('previewNote').hidden=D.live;renderCarousel();renderMenu();if(modalDish)openDish(modalDish.id,false);start()}
+function openDish(id,show=true){const d=dishes.find(d=>d.id===id);if(!d)return;modalDish=d;$('modalImage').src=src(d);$('modalImage').alt=textFor(d,'name');$('modalTitle').textContent=textFor(d,'name');$('modalCategory').textContent=cat(d.category);$('modalDescription').textContent=textFor(d,'description');$('modalPrice').textContent=price(d.price);const url=new URL('order.html',location.href);url.searchParams.set('item',d.id);$('modalOrder').href=url.href;if(show&&!dialog.open)dialog.showModal()}
+$('languageToggle').onclick=()=>{lang=t('en','fr');try{localStorage.setItem('deniz-language',lang)}catch{}localize()};
+$('filterTabs').onclick=e=>{const b=e.target.closest('[data-category]');if(b){active=b.dataset.category;renderMenu()}};
+$('menuSearch').oninput=renderMenu;
+for(const root of [track,$('menuGrid')])root.onclick=e=>{const b=e.target.closest('[data-dish]');if(b)openDish(b.dataset.dish)};
+dots.onclick=e=>{const b=e.target.closest('[data-index]');if(b)center(Number(b.dataset.index))};
+$('pauseCarousel').onclick=()=>{paused=!paused;updatePause();start()};
+carousel.addEventListener('scroll',()=>{clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{const mid=carousel.getBoundingClientRect().left+carousel.clientWidth/2;const cards=[...track.children];if(cards.length){let closest=cards.reduce((a,b)=>Math.abs(a.getBoundingClientRect().left+a.offsetWidth/2-mid)<Math.abs(b.getBoundingClientRect().left+b.offsetWidth/2-mid)?a:b);setCurrent(cards.indexOf(closest))}},100)},{passive:true});
+carousel.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();center(current+(e.key==='ArrowRight'?1:-1))}});
+carousel.addEventListener('pointerenter',()=>engaged=true);carousel.addEventListener('pointerleave',()=>engaged=false);carousel.addEventListener('focusin',()=>engaged=true);carousel.addEventListener('focusout',()=>engaged=false);
+$('modalClose').onclick=()=>dialog.close();dialog.onclick=e=>{if(e.target===dialog)dialog.close()};dialog.onclose=()=>{modalDish=null};
+window.addEventListener('resize',()=>{center(current,false)});reduce.addEventListener('change',e=>{paused=e.matches;updatePause();start()});
+D.menu().then(rows=>{dishes=rows;localize()}).catch(()=>{localize();$('menuEmpty').textContent=t('Carte indisponible.','Menu unavailable.');$('menuEmpty').hidden=false});
