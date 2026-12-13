@@ -18,136 +18,12 @@
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 </style>
-  <script defer>
-'use strict';
-
-// Concept/demo content. Replace with the restaurant's verified menu before launch.
-const dishes = [
-  {
-    id: 'chicken', category:'wrap', tag:{fr:'INCONTOURNABLE',en:'POPULAR PICK'},
-    name:{fr:'Dürüm Poulet',en:'Chicken Dürüm'},
-    description:{fr:'Poulet grillé, pain lavash et garnitures fraîches : le classique réconfortant.',en:'Grilled chicken, soft lavash and fresh toppings. An easy favorite.'},
-    image:'https://images.unsplash.com/photo-1778168199427-4e839943d20f?auto=format&fit=crop&w=900&q=80', position:'center 54%'
-  },
-  {
-    id:'adana',category:'plate',tag:{fr:'SIGNATURE',en:'SIGNATURE'},
-    name:{fr:'Assiette Adana',en:'Adana Grill Plate'},
-    description:{fr:'Une inspiration des grillades d’Anatolie, avec un accompagnement coloré.',en:'Inspired by Anatolian grills, served with a colorful selection of sides.'},
-    image:'https://images.unsplash.com/photo-1520252729650-ddced2015543?auto=format&fit=crop&w=900&q=80',position:'center 55%'
-  },
-  {
-    id:'mixed',category:'plate',tag:{fr:'À PARTAGER',en:'TO SHARE'},
-    name:{fr:'Mix Grill',en:'Mixed Grill'},
-    description:{fr:'Un assortiment généreux inspiré du meilleur des grillades.',en:'A generous selection inspired by the best of the grill.'},
-    image:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=900&q=80',position:'center center'
-  },
-  {
-    id:'falafel',category:'veggie',tag:{fr:'VÉGÉTARIEN',en:'VEGETARIAN'},
-    name:{fr:'Falafel & Houmous',en:'Falafel & Hummus'},
-    description:{fr:'La douceur du houmous, des falafels dorés et une touche de fraîcheur.',en:'Creamy hummus, golden falafel and a refreshingly bright finish.'},
-    image:'https://images.unsplash.com/photo-1768812910769-d037b90aee77?auto=format&fit=crop&w=900&q=80',position:'center center'
-  },
-  {
-    id:'sandwich',category:'wrap',tag:{fr:'STREET FOOD',en:'STREET FOOD'},
-    name:{fr:'Sandwich Kebab',en:'Kebab Sandwich'},
-    description:{fr:'Pain moelleux, saveurs épicées et croquant des légumes frais.',en:'Soft bread, bold spices and fresh crunchy vegetables.'},
-    image:'https://images.unsplash.com/photo-1664455248787-bed872761fa2?auto=format&fit=crop&w=900&q=80',position:'center center'
-  },
-  {
-    id:'baklava',category:'sweet',tag:{fr:'TOUCHE SUCRÉE',en:'SWEET FINISH'},
-    name:{fr:'Baklava Pistache',en:'Pistachio Baklava'},
-    description:{fr:'Feuilleté, doré et délicatement sucré. La fin parfaite d’un bon repas.',en:'Flaky, golden and delicately sweet. A perfect little ending.'},
-    image:'https://images.unsplash.com/photo-1761828122856-8703baac8e86?auto=format&fit=crop&w=900&q=80',position:'center center'
-  },
-];
-const categories = {
-  wrap:{fr:'SANDWICHS & DÜRÜMS',en:'WRAPS & SANDWICHES'},
-  plate:{fr:'GRILLADES',en:'GRILL PLATES'},
-  veggie:{fr:'VÉGÉTARIEN',en:'VEGETARIAN'},
-  sweet:{fr:'DOUCEURS',en:'SWEETS'}
-};
-let lang = 'fr';
-let category = 'all';
-let search = '';
-const q = selector => document.querySelector(selector);
-const menuGrid = q('#menuGrid');
-const menuEmpty = q('#menuEmpty');
-const filterTabs = q('#filterTabs');
-const menuSearch = q('#menuSearch');
-const dishModal = q('#dishModal');
-
-function renderMenu(){
-  const filtered = dishes.filter(d =>
-    (category==='all' || d.category===category) &&
-    (d.name[lang]+' '+d.description[lang]+' '+categories[d.category][lang]).toLocaleLowerCase(lang).includes(search)
-  );
-  menuGrid.innerHTML = filtered.map(d => `
-    <article class="dish-card">
-      <div class="dish-image"><img loading="lazy" src="${d.image}" alt="${d.name[lang]} — photographie d'illustration" style="object-position:${d.position}" referrerpolicy="no-referrer"></div>
-      <div class="dish-badge">${d.tag[lang]}</div>
-      <div class="dish-body">
-        <div class="dish-topline">${categories[d.category][lang]}</div>
-        <h3 class="dish-title">${d.name[lang]}</h3>
-        <p class="dish-description">${d.description[lang]}</p>
-        <div class="dish-footer">
-          <span class="dish-hint">${lang==='fr'?'À découvrir':'Explore the flavor'}</span>
-          <button class="dish-detail" type="button" data-dish-id="${d.id}" aria-label="${lang==='fr'?'Voir les détails de ':'View details for '}${d.name[lang]}">${lang==='fr'?'DÉCOUVRIR':'DETAILS'} <span aria-hidden="true">↗</span></button>
-        </div>
-      </div>
-    </article>`).join('');
-  menuEmpty.hidden = filtered.length !== 0;
-  menuGrid.querySelectorAll('[data-dish-id]').forEach(button => button.addEventListener('click', () => openDish(button.dataset.dishId)));
-}
-function changeLanguage(){
-  lang = lang==='fr'?'en':'fr';
-  document.documentElement.lang=lang;
-  document.title=lang==='fr'?'Deniz Kebab — Le feu, le goût':'Deniz Kebab — Fire made food';
-  document.querySelectorAll('[data-fr][data-en]').forEach(el => {el.innerHTML=el.getAttribute('data-'+lang);});
-  const switcher=q('#languageToggle');
-  switcher.innerHTML=lang.toUpperCase()+' <span class="chevron">⌄</span>';
-  switcher.setAttribute('aria-label',lang==='fr'?'Switch language to English':'Changer la langue en français');
-  menuSearch.placeholder=lang==='fr'?'Rechercher un plat...':'Search dishes...';
-  menuSearch.setAttribute('aria-label',lang==='fr'?'Rechercher dans la carte':'Search the menu');
-  q('#mobileToggle').setAttribute('aria-label',lang==='fr'?'Ouvrir le menu':'Open menu');
-  q('#modalClose').setAttribute('aria-label',lang==='fr'?'Fermer':'Close');
-  q('#modalWarning').textContent=lang==='fr'?'Illustration uniquement. Ingrédients et allergènes à confirmer auprès du restaurant.':'Concept preview only. Confirm ingredients and allergens with the restaurant.';
-  renderMenu();
-}
-function openDish(id){
-  const d=dishes.find(d=>d.id===id);
-  if(!d)return;
-  q('#modalImage').src=d.image.replace('w=900','w=1200');
-  q('#modalImage').alt=d.name[lang]+' — '+(lang==='fr'?'photo illustrative':'illustrative photo');
-  q('#modalTitle').textContent=d.name[lang];
-  q('#modalCategory').textContent=categories[d.category][lang];
-  q('#modalDescription').textContent=d.description[lang];
-  if(typeof dishModal.showModal==='function')dishModal.showModal();
-  else dishModal.setAttribute('open','');
-}
-q('#languageToggle').addEventListener('click',changeLanguage);
-filterTabs.addEventListener('click',e=>{
-  const button=e.target.closest('[data-category]'); if(!button)return;
-  category=button.dataset.category;
-  filterTabs.querySelectorAll('[data-category]').forEach(tab=>{const active=tab===button;tab.classList.toggle('active',active);tab.setAttribute('aria-pressed',String(active));});
-  renderMenu();
-});
-menuSearch.addEventListener('input',e=>{search=e.target.value.trim().toLocaleLowerCase(lang);renderMenu();});
-q('#modalClose').addEventListener('click',()=>dishModal.close());
-q('#modalDone').addEventListener('click',()=>dishModal.close());
-dishModal.addEventListener('click',e=>{if(e.target===dishModal)dishModal.close();});
-const mobileToggle=q('#mobileToggle'),mobileNav=q('#mobileNav');
-mobileToggle.addEventListener('click',()=>{
-  const open=mobileToggle.getAttribute('aria-expanded')!=='true';
-  mobileToggle.setAttribute('aria-expanded',String(open));mobileNav.hidden=!open;
-});
-mobileNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mobileToggle.setAttribute('aria-expanded','false');mobileNav.hidden=true;}));
-renderMenu();
-
-</script>
+  <script defer src="assets/sample-menu.js"></script><script defer src="assets/config.js"></script><script defer src="assets/data.js"></script><script defer src="assets/home.js"></script>
+  <link rel="stylesheet" href="assets/upgrade.css">
 </head>
 <body>
   <a class="skip" href="#main">Aller au contenu</a>
-  <div class="announcement"><span class="spark">✦</span><span data-fr="FRAÎCHEUR • SAVEURS • FEU" data-en="FRESHNESS • FLAVOR • FIRE">FRAÎCHEUR • SAVEURS • FEU</span><span class="spark">✦</span></div>
+  <div class="preview-banner"><span data-fr="APERÇU · Menu et prix de démonstration" data-en="PREVIEW · Sample menu and prices">APERÇU · Menu et prix de démonstration</span><a href="admin.html" data-fr="Espace équipe ↗" data-en="Staff area ↗">Espace équipe ↗</a></div><div class="announcement"><span class="spark">✦</span><span data-fr="FRAÎCHEUR • SAVEURS • FEU" data-en="FRESHNESS • FLAVOR • FIRE">FRAÎCHEUR • SAVEURS • FEU</span><span class="spark">✦</span></div>
   <header class="header" id="top">
     <div class="nav-shell">
       <a class="brand" href="#top" aria-label="Deniz Kebab, accueil">
@@ -161,11 +37,11 @@ renderMenu();
       </nav>
       <div class="nav-right">
         <button class="lang-switch" id="languageToggle" aria-label="Switch language to English" type="button">FR <span class="chevron">⌄</span></button>
-        <a href="#menu" class="button button-small nav-cta"><span data-fr="VOIR LA CARTE" data-en="EXPLORE MENU">VOIR LA CARTE</span><span aria-hidden="true">↗</span></a>
+        <a href="order.html" class="button button-small nav-cta"><span data-fr="COMMANDER" data-en="ORDER NOW">COMMANDER</span><span aria-hidden="true">↗</span></a>
         <button class="menu-toggle" id="mobileToggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="mobileNav"><span></span><span></span></button>
       </div>
     </div>
-    <nav class="mobile-nav" id="mobileNav" hidden aria-label="Navigation mobile">
+    <nav class="mobile-nav" id="mobileNav" hidden aria-label="Navigation mobile"><a href="order.html" data-fr="Commander" data-en="Order">Commander</a><a href="admin.html" data-fr="Espace équipe" data-en="Staff area">Espace équipe</a>
       <a href="#menu" data-fr="La carte" data-en="Our menu">La carte</a>
       <a href="#story" data-fr="Notre esprit" data-en="Our story">Notre esprit</a>
       <a href="#experience" data-fr="L'expérience" data-en="Experience">L'expérience</a>
@@ -217,9 +93,9 @@ renderMenu();
 
     <section class="experience-section" id="experience" aria-labelledby="experience-heading"><div class="experience-background" role="img" aria-label="Cuisine méditerranéenne et plats grillés"></div><div class="experience-overlay"></div><div class="container experience-content"><span class="eyebrow light"><span class="eyebrow-line"></span><span data-fr="PLUS QU'UN REPAS" data-en="MORE THAN A MEAL">PLUS QU'UN REPAS</span></span><h2 id="experience-heading" data-fr="Le bonheur a <em>un goût.</em>" data-en="Happiness has <em>a flavor.</em>">Le bonheur a <em>un goût.</em></h2><p data-fr="Une pause qui fait du bien. Un plat qui rassemble. Le genre de moment qu'on aime partager." data-en="The kind of break you look forward to. The kind of food you love sharing.">Une pause qui fait du bien. Un plat qui rassemble. Le genre de moment qu'on aime partager.</p><a class="button button-cream" href="#menu"><span data-fr="EXPLORER LA CARTE" data-en="EXPLORE THE MENU">EXPLORER LA CARTE</span><span class="arrow-circle" aria-hidden="true">↗</span></a></div><span class="experience-side" aria-hidden="true">DENIZ KEBAB — THE ORIGINAL IDEA</span></section>
 
-    <section class="closing section"><div class="container closing-inner"><p class="section-kicker"><span>✳</span> <span data-fr="À TRÈS VITE" data-en="SEE YOU SOON">À TRÈS VITE</span></p><h2 data-fr="La faim vous appelle ? <em>Nous aussi.</em>" data-en="Craving something good? <em>So are we.</em>">La faim vous appelle ? <em>Nous aussi.</em></h2><p data-fr="Découvrez les spécialités de notre concept Deniz Kebab." data-en="Discover the specialties behind the Deniz Kebab concept.">Découvrez les spécialités de notre concept Deniz Kebab.</p><a href="#menu" class="button button-primary"><span data-fr="VOIR LES SPÉCIALITÉS" data-en="SEE THE SPECIALTIES">VOIR LES SPÉCIALITÉS</span><span class="arrow-circle" aria-hidden="true">↗</span></a></div></section>
+    <section class="closing section"><div class="container closing-inner"><p class="section-kicker"><span>✳</span> <span data-fr="À TRÈS VITE" data-en="SEE YOU SOON">À TRÈS VITE</span></p><h2 data-fr="La faim vous appelle ? <em>Nous aussi.</em>" data-en="Craving something good? <em>So are we.</em>">La faim vous appelle ? <em>Nous aussi.</em></h2><p data-fr="Découvrez les spécialités de notre concept Deniz Kebab." data-en="Discover the specialties behind the Deniz Kebab concept.">Découvrez les spécialités de notre concept Deniz Kebab.</p><a href="order.html" class="button button-primary"><span data-fr="VOIR LES SPÉCIALITÉS" data-en="SEE THE SPECIALTIES">VOIR LES SPÉCIALITÉS</span><span class="arrow-circle" aria-hidden="true">↗</span></a></div></section>
   </main>
-  <footer class="footer"><div class="container"><div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-text"><b>DENIZ<span>.</span></b><small>KEBAB & GRILL</small></span></a><p data-fr="Du caractère dans l'assiette. Et du cœur dans chaque idée." data-en="Character on the plate. Heart in every idea.">Du caractère dans l'assiette. Et du cœur dans chaque idée.</p><a href="#top" class="back-top" aria-label="Retour en haut">↑</a></div><div class="footer-bottom"><span>© 2026 DENIZ KEBAB. <span data-fr="CONCEPT DE SITE WEB." data-en="WEBSITE CONCEPT.">CONCEPT DE SITE WEB.</span></span><span data-fr="VISUELS D'ILLUSTRATION • AUCUNE COMMANDE EN LIGNE" data-en="ILLUSTRATIVE IMAGERY • NO ONLINE ORDERING">VISUELS D'ILLUSTRATION • AUCUNE COMMANDE EN LIGNE</span></div></div></footer>
+  <footer class="footer"><div class="container"><div class="footer-top"><a class="brand footer-brand" href="#top"><span class="brand-mark" aria-hidden="true">✳</span><span class="brand-text"><b>DENIZ<span>.</span></b><small>KEBAB & GRILL</small></span></a><p data-fr="Du caractère dans l'assiette. Et du cœur dans chaque idée." data-en="Character on the plate. Heart in every idea.">Du caractère dans l'assiette. Et du cœur dans chaque idée.</p><a href="#top" class="back-top" aria-label="Retour en haut">↑</a></div><div class="footer-bottom"><span>© 2026 DENIZ KEBAB. <span data-fr="CONCEPT DE SITE WEB." data-en="WEBSITE CONCEPT.">CONCEPT DE SITE WEB.</span></span><span data-fr="VISUELS D'ILLUSTRATION • COMMANDES DE DÉMONSTRATION" data-en="ILLUSTRATIVE IMAGERY • DEMO ORDERS">VISUELS D'ILLUSTRATION • COMMANDES DE DÉMONSTRATION</span></div></div></footer>
   <dialog class="dish-modal" id="dishModal" aria-labelledby="modalTitle"><button class="modal-close" id="modalClose" aria-label="Fermer" type="button">✕</button><div class="modal-image"><img id="modalImage" alt=""></div><div class="modal-copy"><div class="modal-label" id="modalCategory"></div><h3 id="modalTitle"></h3><p id="modalDescription"></p><div class="modal-divider"></div><p class="modal-warning" id="modalWarning">Illustration uniquement. Ingrédients et allergènes à confirmer auprès du restaurant.</p><button class="button button-primary modal-button" id="modalDone" type="button"><span data-fr="CONTINUER LA DÉCOUVERTE" data-en="KEEP EXPLORING">CONTINUER LA DÉCOUVERTE</span><span class="arrow-circle" aria-hidden="true">↗</span></button></div></dialog>
 </body>
 </html>
