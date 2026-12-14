@@ -6,7 +6,7 @@ A responsive, bilingual restaurant website with its own charcoal-and-amber ident
 Serve the repository folder with `python3 -m http.server 8000`. Open `http://localhost:8000/` for the home page, `/order.html` for ordering, and `/admin.html` for staff. No build step.
 
 ## Demo (default)
-- Menu filters/search, prices in CHF, French/English, responsive mobile layout.
+- Menu filters/search, prices in CHF, 10 customer languages (FR, EN, DE, TR, AR, ES, IT, PT, RU, ZH), responsive mobile layout.
 - Customization, flying-to-cart, quantities, table or takeaway choice, sample order and 20-second cancellation.
 - Kitchen workflow pending → accepted → ready → done (or denied), staff calls and opt-in sound.
 - Menu editing and table test links. Demo state is local to the browser and not a real kitchen service.

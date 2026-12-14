@@ -73,7 +73,7 @@ begin perform public.staff_access();
  insert into public.menu_items(id,name,description,category,price,image,available,best_seller) values(p_item->>'id',p_item->'name',p_item->'description',p_item->>'category',(p_item->>'price')::numeric,p_item->>'image',(p_item->>'available')::boolean,coalesce((p_item->>'best_seller')::boolean,false))
  on conflict(id) do update set name=excluded.name,description=excluded.description,category=excluded.category,price=excluded.price,image=excluded.image,available=excluded.available,best_seller=excluded.best_seller;
 end $$;
-create function public.delete_menu_item(p_id text) returns void language plpgsql security definer set search_path='' as $ begin perform public.staff_access(); delete from public.menu_items where id=p_id; if not found then raise exception 'Dish not found'; end if; end $;
+create function public.delete_menu_item(p_id text) returns void language plpgsql security definer set search_path='' as 'begin perform public.staff_access(); delete from public.menu_items where id=p_id; if not found then raise exception ''Dish not found''; end if; end;';
 create function public.list_tables() returns jsonb language plpgsql security definer set search_path='' as $$
 begin perform public.staff_access();return coalesce((select jsonb_agg(jsonb_build_object('label',label,'token',token) order by label) from public.restaurant_tables where active),'[]'::jsonb);end $$;
 create function public.create_table(p_label text) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -81,7 +81,7 @@ declare t public.restaurant_tables;
 begin perform public.staff_access();insert into public.restaurant_tables(label) values(p_label) returning * into t;return jsonb_build_object('label',t.label,'token',t.token);end $$;
 revoke execute on function public.staff_access(),public.table_label(uuid),public.submit_order(jsonb,uuid),public.cancel_order(uuid),public.call_staff(uuid),public.advance_order(uuid,text),public.resolve_call(uuid),public.save_menu_item(jsonb),public.delete_menu_item(text),public.list_tables(),public.create_table(text) from public,anon,authenticated;
 grant execute on function public.table_label(uuid),public.submit_order(jsonb,uuid),public.cancel_order(uuid),public.call_staff(uuid) to anon,authenticated;
-grant execute on function public.staff_access(),public.advance_order(uuid,text),public.resolve_call(uuid),public.save_menu_item(jsonb),public.list_tables(),public.create_table(text) to authenticated;
+grant execute on function public.staff_access(),public.advance_order(uuid,text),public.resolve_call(uuid),public.save_menu_item(jsonb),public.delete_menu_item(text),public.list_tables(),public.create_table(text) to authenticated;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('deniz-menu','deniz-menu',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=excluded.allowed_mime_types;
 create policy deniz_menu_public_read on storage.objects for select to public using(bucket_id='deniz-menu');
 create policy deniz_staff_photo_upload on storage.objects for insert to authenticated with check(bucket_id='deniz-menu' and (select public.staff_access()));
