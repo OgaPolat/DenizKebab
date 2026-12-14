@@ -47,7 +47,7 @@ begin
   select * into item from public.menu_items where id=line->>'id' and available;
   if not found then raise exception 'Dish unavailable'; end if;
   opts:=coalesce(line->'options','[]'::jsonb); note:=coalesce(line->>'request','');
-  if jsonb_typeof(opts)<>'array' or jsonb_array_length(opts)>6 or char_length(note)>180 then raise exception 'Invalid options'; end if;
+  if jsonb_typeof(opts)<>'array' or jsonb_array_length(opts)>8 or char_length(note)>180 then raise exception 'Invalid options'; end if;
   if exists(select 1 from jsonb_array_elements_text(opts) v where not (case item.category when 'wrap' then v in ('Garlic','Spicy','Cocktail','Lettuce','Tomato','Onion','Chicken','Beef') when 'plate' then v in ('Rice','Fries','Bulgur') else false end)) then raise exception 'Invalid customization'; end if;
   if item.category='plate' and jsonb_array_length(opts)>1 then raise exception 'Choose one side'; end if;
   result:=result||jsonb_build_array(jsonb_build_object('id',item.id,'name',item.name,'price',item.price,'qty',qty,'options',opts,'request',note));
