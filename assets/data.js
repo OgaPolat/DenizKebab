@@ -16,6 +16,7 @@
     if(!response.ok)throw new Error(result?.message||result?.error_description||'Request failed');return result;
   }
   const rpc=(name,body,staff=false)=>api('/rest/v1/rpc/'+name,'POST',body,staff);
+  async function uploadImage(file){if(!file||!file.type.startsWith('image/'))throw Error('Choisissez une image');if(file.size>5*1024*1024)throw Error('Image maximum : 5 Mo');if(!live)return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(Error('Lecture impossible'));reader.readAsDataURL(file)});if(!session)throw Error('Connexion équipe requise');const ext=(file.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg',path=uuid()+'.'+ext,base=cfg.supabaseUrl.replace(/\/$/,'');const response=await fetch(base+'/storage/v1/object/deniz-menu/'+path,{method:'POST',headers:{apikey:cfg.publishableKey,Authorization:'Bearer '+session.access_token,'Content-Type':file.type},body:file});const result=await response.json().catch(()=>null);if(!response.ok)throw Error(result?.message||'Upload impossible');return base+'/storage/v1/object/public/deniz-menu/'+path;}
   function validateCart(items,menu){if(!Array.isArray(items)||!items.length||items.length>30)throw Error('Invalid basket');return items.map(i=>{const dish=menu.find(d=>d.id===i.id&&d.available);if(!dish||!Number.isInteger(i.qty)||i.qty<1||i.qty>20)throw Error('Invalid item');return {...i,name:dish.name,price:dish.price}})}
   window.DenizData={
     live,
@@ -29,7 +30,8 @@
     async snapshot(){return live?{orders:await api('/rest/v1/orders?select=*&order=number.desc&limit=100','GET',undefined,true),calls:await api('/rest/v1/staff_calls?select=*&resolved=eq.false','GET',undefined,true)}:read()},
     async setStatus(id,status){if(live)return rpc('advance_order',{p_order:id,p_status:status},true);const d=read();const o=d.orders.find(x=>x.id===id);const allowed={pending:['accepted','denied'],accepted:['ready','denied'],ready:['done']};if(!o||!allowed[o.status]?.includes(status))throw Error('Invalid status change');o.status=status;write(d)},
     async resolve(id){if(live)return rpc('resolve_call',{p_call:id},true);const d=read();const c=d.calls.find(x=>x.id===id);if(c)c.resolved=true;write(d)},
-    async saveDish(dish){if(live)return rpc('save_menu_item',{p_item:dish},true);const d=read();const i=d.menu.findIndex(x=>x.id===dish.id);if(i<0)d.menu.push(dish);else d.menu[i]=dish;write(d)},
+    async saveDish(dish){const item={...dish,name:{fr:dish.name.fr||dish.name,en:dish.name.fr||dish.name},description:{fr:dish.description.fr||dish.description||'',en:dish.description.fr||dish.description||''}};if(live)return rpc('save_menu_item',{p_item:item},true);const d=read();const i=d.menu.findIndex(x=>x.id===item.id);if(i<0)d.menu.push(item);else d.menu[i]=item;write(d)},
+    async deleteDish(id){if(live)return rpc('delete_menu_item',{p_id:id},true);const d=read();d.menu=d.menu.filter(x=>x.id!==id);write(d)},uploadImage,
     async table(token){return live?rpc('table_label',{p_token:token}):null},
     async tables(){return live?rpc('list_tables',{},true):read().tables},
     async createTable(label){if(live)return rpc('create_table',{p_label:label},true);const d=read();const t={label,token:uuid()};if(d.tables.some(x=>x.label===label))throw Error('Table already exists');d.tables.push(t);write(d);return t}

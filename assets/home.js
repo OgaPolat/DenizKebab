@@ -6,7 +6,7 @@ let dishes=[],lang=I.set(localStorage.getItem('deniz-language')||'fr'),active='a
 try{lang=localStorage.getItem('deniz-language')==='en'?'en':'fr'}catch{}
 const t=(fr,en)=>lang==='fr'?fr:en,cat=k=>I.t(k,lang),price=n=>Number(n).toFixed(2)+' CHF';
 const textFor=(d,key)=>I.dish(d,key,lang);
-const src=d=>typeof d.image==='string'&&(d.image.startsWith('https://')||d.image==='assets/icon.svg')?d.image:'assets/icon.svg';
+const src=d=>typeof d.image==='string'&&(d.image.startsWith('https://')||d.image.startsWith('data:image/')||d.image==='assets/icon.svg')?d.image:'assets/icon.svg';
 const featured=()=>dishes.filter(d=>d.best_seller??d.bestSeller).slice(0,8);
 const carousel=$('carousel'),track=$('carouselTrack'),dots=$('carouselDots'),dialog=$('dishModal');
 function center(i, smooth=true){let cards=[...track.children];if(!cards.length)return;const el=cards[(i+cards.length)%cards.length];const left=el.offsetLeft+el.offsetWidth/2-carousel.clientWidth/2;carousel.scrollTo({left,behavior:smooth&&!reduce.matches?'smooth':'instant'});setCurrent(cards.indexOf(el))}
