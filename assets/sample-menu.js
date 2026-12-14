@@ -37,4 +37,4 @@ const sampleDishes = [
   },
 ];
 const samplePrices={chicken:12,adana:21,mixed:25,falafel:14,sandwich:10,baklava:5};
-window.DENIZ_SAMPLE_MENU=sampleDishes.map(d=>({...d,price:samplePrices[d.id],available:true}));
+window.DENIZ_SAMPLE_MENU=sampleDishes.map(d=>({...d,price:samplePrices[d.id],available:true,bestSeller:['chicken','adana','mixed'].includes(d.id)}));

@@ -5,16 +5,16 @@
 <meta name="theme-color" content="#101514"><meta name="description" content="Deniz Kebab — découvrez notre carte de kebabs, grillades et desserts.">
 <title>Deniz Kebab — La carte</title><link rel="stylesheet" href="assets/home.css">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="manifest" href="manifest.webmanifest">
-<script defer src="assets/sample-menu.js"></script><script defer src="assets/config.js"></script><script defer src="assets/data.js"></script><script defer src="assets/home.js"></script>
+<script defer src="assets/sample-menu.js"></script><script defer src="assets/config.js"></script><script defer src="assets/i18n.js"></script><script defer src="assets/data.js"></script><script defer src="assets/home.js"></script>
 </head>
 <body>
 <a class="skip" href="#menu" data-fr="Aller à la carte" data-en="Skip to menu">Aller à la carte</a>
 <header class="header"><nav class="nav" aria-label="Navigation">
 <a class="brand" href="index.html" aria-label="Deniz Kebab"><img src="assets/icon.svg" alt="" width="38" height="38"><span>DENIZ<em>.</em><small>KEBAB &amp; GRILL</small></span></a>
-<div class="nav-actions"><a class="staff" href="admin.html" data-fr="Équipe" data-en="Staff">Équipe</a><button class="language" id="languageToggle" aria-label="Switch to English">FR</button><a class="order" href="order.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 2 12h14l2-12H3Z"/><path d="m8 8 4-5 4 5"/></svg><span data-fr="Commander" data-en="Order now">Commander</span></a></div>
+<div class="nav-actions"><a class="staff" href="admin.html" data-fr="Équipe" data-en="Staff">Équipe</a><select class="language language-select" id="languageToggle" aria-label="Language"><option value="fr">FR</option><option value="en">EN</option><option value="de">DE</option><option value="tr">TR</option><option value="ar">AR</option><option value="es">ES</option><option value="it">IT</option><option value="pt">PT</option><option value="ru">RU</option><option value="zh">中文</option></select><a class="order" href="order.html"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 2 12h14l2-12H3Z"/><path d="m8 8 4-5 4 5"/></svg><span data-fr="Commander" data-en="Order now">Commander</span></a></div>
 </nav></header>
 <main>
-<section class="featured" aria-labelledby="featured-title"><div class="feature-head"><h1 class="sr-only" id="featured-title">Deniz Kebab</h1><span class="feature-label"><i></i><span data-fr="Nos favoris" data-en="House favourites">Nos favoris</span></span><button id="pauseCarousel" class="pause" aria-label="Mettre en pause" title="Mettre en pause">Ⅱ</button></div>
+<section class="featured" aria-labelledby="featured-title"><div class="feature-head"><h1 class="sr-only" id="featured-title">Deniz Kebab</h1><span class="feature-label"><i></i><span id="favouriteLabel">Nos favoris</span></span><button id="pauseCarousel" class="pause" aria-label="Mettre en pause" title="Mettre en pause">Ⅱ</button></div>
 <div id="carousel" class="carousel" aria-label="Plats à découvrir" tabindex="0"><div class="carousel-track" id="carouselTrack"></div></div>
 <div id="carouselDots" class="carousel-dots" aria-label="Choisir un plat"></div><div class="sr-only" id="carouselStatus" aria-live="off"></div></section>
 <section class="menu-section" id="menu" aria-label="La carte Deniz">
