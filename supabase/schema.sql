@@ -1,4 +1,4 @@
--- Run ONLY on a new, independent Deniz Kebab Supabase project.
+-- Deniz uses isolated deniz_* tables in the Oga Portfolio Supabase project.
 -- No AliHaydar data, accounts, secrets or menu rows are included.
 begin;
 create table public.menu_items (
