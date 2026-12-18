@@ -22,7 +22,7 @@
     live,
     async menu(){return live?api('/rest/v1/deniz_menu_items?select=*&available=eq.true&order=id'):read().menu.filter(d=>d.available)},
     async staffMenu(){return live?api('/rest/v1/deniz_menu_items?select=*&order=id','GET',undefined,true):read().menu},
-    async login(email,password){if(!live)return true;session=await api('/auth/v1/token?grant_type=password','POST',{email,password});try{await rpc('deniz_staff_access',{},true)}catch(e){session=null;throw e}return true},
+    async login(identifier,password){if(!live)return true;const value=String(identifier||'').trim();const email=value.toLowerCase()==='oga'?'ogapolat2@gmail.com':value;session=await api('/auth/v1/token?grant_type=password','POST',{email,password});try{await rpc('deniz_staff_access',{},true)}catch(e){session=null;throw e}return true},
     logout(){session=null},
     async submit(items,table,token){if(live)return rpc('deniz_submit_order',{p_items:items,p_token:token});const d=read();const rows=validateCart(items,d.menu);if(!/^(takeaway|[1-9][0-9]?)$/.test(table))throw Error('Choose a table');const order={id:uuid(),number:(d.orders.at(-1)?.number||0)+1,table_label:table,items:rows,status:'pending',created_at:new Date().toISOString()};d.orders.push(order);write(d);return order},
     async cancel(id){if(live)return rpc('deniz_cancel_order',{p_order:id});const d=read();const o=d.orders.find(x=>x.id===id);if(!o||o.status!=='pending'||Date.now()-Date.parse(o.created_at)>20000)throw Error('Cancellation window closed');o.status='cancelled';write(d)},
